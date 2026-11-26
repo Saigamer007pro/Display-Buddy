@@ -1,0 +1,36 @@
+// Little daily notes from Blob. One is picked per day.
+#pragma once
+
+static const char* const QUOTES[] = {
+    "Small steps still move you forward.",
+    "You don't have to finish today. You just have to start.",
+    "Drink some water. Blob insists.",
+    "Done is better than perfect.",
+    "Squish the problem into smaller pieces.",
+    "Take a break before you need one.",
+    "Mistakes mean you are trying new things.",
+    "Ten focused minutes beat an hour of scrolling.",
+    "Be soft with yourself. Blobs are soft and they're fine.",
+    "Make the next thing, then the next thing.",
+    "Bounce back. It's literally what I do.",
+    "Your future self says thanks for starting.",
+    "Clear desk, clear head.",
+    "Curiosity first, confidence later.",
+    "Write it down so your brain can rest.",
+    "Ship it, then make it better.",
+    "Stretch! Your back will thank you.",
+    "Every expert was a beginner once.",
+    "One tab at a time.",
+    "Rest is part of the work.",
+    "Ask the question. Someone else wants to know too.",
+    "A tiny bit every day adds up to a lot.",
+    "Breathe in, breathe out, keep going.",
+    "If it's hard, it's probably worth learning.",
+    "Celebrate the small wins. I'll do a jump.",
+    "Go outside for five minutes. Look at a tree.",
+    "You are allowed to change your mind.",
+    "Build the thing you wish existed.",
+    "Progress, not perfection.",
+    "Snacks are a valid productivity tool.",
+};
+static constexpr int QUOTE_COUNT = sizeof(QUOTES) / sizeof(QUOTES[0]);

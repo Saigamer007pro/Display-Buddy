@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Display Buddy - simulator</title>
+<style>
+  :root { --bg:#0b0c10; --card:#1c1f2a; --text:#f2f3f7; --dim:#8a90a2; --accent:#5ee6b0; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font:15px/1.4 system-ui,sans-serif;
+         display:flex; flex-wrap:wrap; gap:28px; align-items:center; justify-content:center; padding:24px; }
+  .device { background:#5ee6b0; background:linear-gradient(160deg,#7ff0c4,#3fc795); padding:16px; border-radius:20px;
+            box-shadow:0 20px 60px #000a, inset 0 2px 0 #fff6; display:flex; align-items:center; gap:14px; }
+  .bezel { background:#050506; padding:10px; border-radius:10px; }
+  canvas { display:block; width:480px; height:320px; image-rendering:pixelated; touch-action:none; cursor:grab; }
+  .knob { width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fafafa, #b9c2bd);
+          box-shadow:0 3px 8px #0006; cursor:pointer; position:relative; user-select:none; }
+  .knob::after { content:""; position:absolute; left:21px; top:5px; width:4px; height:12px; border-radius:2px; background:#555; }
+  .knobs { display:flex; flex-direction:column; gap:8px; align-items:center; color:#0b3b2a; font-size:12px; font-weight:600; }
+  .knobs button { background:#0003; color:#fff; border:0; border-radius:8px; padding:4px 10px; cursor:pointer; }
+  .panel { background:#151821; border-radius:16px; padding:18px; width:300px; }
+  .panel h2 { margin:0 0 12px; font-size:15px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .panel label { display:flex; justify-content:space-between; align-items:center; padding:6px 0; gap:10px; }
+  .panel input[type=text] { background:#0b0c10; border:1px solid #3a3f50; color:var(--text); border-radius:8px; padding:6px 8px; width:150px; }
+  .seg { display:flex; background:#0b0c10; border-radius:8px; padding:3px; }
+  .seg button { border:0; background:none; color:var(--dim); padding:4px 10px; border-radius:6px; cursor:pointer; }
+  .seg button.on { background:var(--accent); color:#11131a; font-weight:600; }
+  .swatches { display:flex; gap:6px; flex-wrap:wrap; padding:4px 0 8px; }
+  .swatches span { width:24px; height:24px; border-radius:50%; cursor:pointer; }
+  .hint { color:var(--dim); font-size:13px; margin-top:10px; }
+  .row { display:flex; gap:6px; }
+  .row button { background:var(--card); color:var(--text); border:0; border-radius:8px; padding:6px 10px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="device" id="device">
+  <div class="bezel"><canvas id="c" width="480" height="320"></canvas></div>
+  <div class="knobs">
+    <button id="kUp">&#9650;</button>
+    <div class="knob" id="knob" title="Click = press knob. Scroll on the screen = turn."></div>
+    <button id="kDown">&#9660;</button>
+    <span>KNOB</span>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Settings (same as the device web page)</h2>
+  <label>City <span class="row"><input type="text" id="city" placeholder="e.g. London"><button id="go">Go</button></span></label>
+  <label>Clock <div class="seg" id="clock"><button data-v="24" class="on">24h</button><button data-v="12">12h</button></div></label>
+  <label>Units <div class="seg" id="units"><button data-v="C" class="on">&deg;C</button><button data-v="F">&deg;F</button></div></label>
+  <label>Blob colour <input type="color" id="color" value="#5ee6b0"></label>
+  <div class="swatches" id="sw"></div>
+  <label>Pretend it's night <input type="checkbox" id="night"></label>
+  <div class="hint">
+    Drag the blob and fling it. Quick tap = pet.<br>
+    Swipe left/right (or arrow keys / mouse wheel) to change screens.<br>
+    Space or click the knob = knob press. Hold on a screen = long press.<br>
+    Stats screen: FEED drops a snack.
+  </div>
+</div>
+
+<script src="font.js"></script>
+<script>
+// ======================================================================
+// LED canvas: 120 x 80 "LEDs", shown as round dots (same as src/Led.cpp)
+// ======================================================================
+const LW = 120, LH = 80, CELL = 4, FLOOR_LED = 78;
+const PAL = { WHITE: 0xF4F1EA, DIM: 0x9494A8, FAINT: 0x2C2C36, BLUE: 0x3F7BFF, PINK: 0xFF4F8B, YELLOW: 0xFFC23D,
+              GREEN: 0x39E58C, ORANGE: 0xFF8A3D, CYAN: 0x3DE0FF, PURPLE: 0xB86BFF, RED: 0xFF4B3D };
+const lo = new Int32Array(LW * LH);  // 0 = LED off
+const L = {
+  clear() { lo.fill(0); },
+  px(x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < LW && y < LH) lo[y * LW + x] = c; },
+  rect(x, y, w, h, c) { x |= 0; y |= 0; w |= 0; h |= 0; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c); },
+  frame(x, y, w, h, c) { x |= 0; y |= 0; w |= 0; h |= 0; for (let i = 0; i < w; i++) { this.px(x + i, y, c); this.px(x + i, y + h - 1, c); } for (let j = 0; j < h; j++) { this.px(x, y + j, c); this.px(x + w - 1, y + j, c); } },
+  hline(x, y, w, c) { this.rect(x, y, w, 1, c); },
+  circle(x, y, r, c) { x |= 0; y |= 0; r |= 0; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r) this.px(x + dx, y + dy, c); },
+  line(x0, y0, x1, y1, c) {
+    x0 |= 0; y0 |= 0; x1 |= 0; y1 |= 0;
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+    for (;;) { this.px(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+  },
+};
+function glyph(ch) { let c = ch.toUpperCase().charCodeAt(0); if (c < 32 || c > 127) c = 63; return c - 32; }
+function textWidth(s, f = FONT_BIG, sc = 1) { let w = 0; for (const ch of String(s)) w += (f.w[glyph(ch)] + 1) * sc; return w > 0 ? w - sc : 0; }
+function text(s, x, y, c, f = FONT_BIG, sc = 1, align = 'l') {
+  s = String(s); const w = textWidth(s, f, sc);
+  if (align === 'c') x -= (w / 2) | 0; else if (align === 'r') x -= w;
+  for (const ch of s) {
+    const gi = glyph(ch), gw = f.w[gi], rows = f.rows[gi];
+    for (let r = 0; r < f.h; r++) for (let k = 0; k < gw; k++) if (rows[r] & (1 << (gw - 1 - k))) L.rect(x + k * sc, y + r * sc, sc, sc, c);
+    x += (gw + 1) * sc;
+  }
+  return w;
+}
+function fit(s, maxW, f = FONT_BIG) { s = String(s); while (s.length && textWidth(s, f) > maxW) s = s.slice(0, -1); return s; }
+function hash01(x, y) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
+  return (h & 0xFFFF) / 65535;
+}
+function mix(a, b, t) {
+  const ch = s => Math.round(((a >> s) & 255) + ((((b >> s) & 255) - ((a >> s) & 255)) * t));
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+const hexToInt = h => parseInt(h.slice(1), 16);
+
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const img = g.createImageData(LW * CELL, LH * CELL);
+function present(dim) {
+  const d = img.data, BW = LW * CELL;
+  const set = (x, y, c, k) => { const i = (y * BW + x) * 4; d[i] = ((c >> 16) & 255) * k * dim; d[i + 1] = ((c >> 8) & 255) * k * dim; d[i + 2] = (c & 255) * k * dim; d[i + 3] = 255; };
+  for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {
+    const c = lo[y * LW + x], X = x * CELL, Y = y * CELL;
+    let full, corner, gapC, gk, ck;
+    if (c === 0) { full = 0x1B1B21; corner = 0x111115; gapC = 0; ck = 1; gk = 0; } else { full = c; corner = c; gapC = c; ck = 150 / 256; gk = 40 / 256; }
+    set(X, Y, corner, ck); set(X + 1, Y, full, 1); set(X + 2, Y, corner, ck); set(X + 3, Y, gapC, gk);
+    set(X, Y + 1, full, 1); set(X + 1, Y + 1, full, 1); set(X + 2, Y + 1, full, 1); set(X + 3, Y + 1, gapC, gk);
+    set(X, Y + 2, corner, ck); set(X + 1, Y + 2, full, 1); set(X + 2, Y + 2, corner, ck); set(X + 3, Y + 2, gapC, gk);
+    set(X, Y + 3, gapC, gk); set(X + 1, Y + 3, gapC, gk); set(X + 2, Y + 3, gapC, gk); set(X + 3, Y + 3, 0, 0);
+  }
+  g.putImageData(img, 0, 0);
+}
+
+// ======================================================================
+// Blob: same physics + behaviour as src/Blob.cpp
+// ======================================================================
+const W = 480, H = 320, FLOOR_Y = 312;
+const GRAVITY = 1400, DAMPING = 0.998, K_SHAPE = 0.032, K_SHAPE_HELD = 0.02, K_EDGE = 0.5,
+      K_PRESSURE = 0.6, K_GRAB = 0.22, BOUNCE = 0.35, FRICTION = 0.15, MAX_SPEED = 2600;
+const N = 18, R = 42, SUB = 3;
+const frand = (a, b) => a + (b - a) * Math.random();
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+const settings = { use24h: true, fahrenheit: false, color: 0x5EE6B0, name: 'Blob', focusMin: 25, breakMin: 5, night: false };
+const stats = { hunger: 20, happy: 80, energy: 90, pets: 0, flings: 0, snacks: 0, steps: 0 };
+const todos = [ { text: 'Order parts from Forge', done: true }, { text: 'Solder the screen', done: false },
+                { text: 'Flash the firmware', done: false }, { text: 'Name my blob', done: false } ];
+
+class Blob {
+  constructor() {
+    this.restX = []; this.restY = []; this.restEdge = []; this.grabW = new Array(N).fill(1);
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2 - Math.PI / 2;
+      let rx = Math.cos(a) * R * 1.35, ry = Math.sin(a) * R * 0.8;
+      if (ry > R * 0.45) ry = R * 0.45;
+      this.restX.push(rx); this.restY.push(ry);
+    }
+    const mx = this.restX.reduce((a, b) => a + b) / N, my = this.restY.reduce((a, b) => a + b) / N;
+    this.restX = this.restX.map(v => v - mx); this.restY = this.restY.map(v => v - my);
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; this.restEdge.push(Math.hypot(this.restX[j] - this.restX[i], this.restY[j] - this.restY[i])); }
+    let a = 0; for (let i = 0; i < N; i++) { const j = (i + 1) % N; a += this.restX[i] * this.restY[j] - this.restX[j] * this.restY[i]; }
+    this.restArea = Math.abs(a) / 2;
+    this.p = [];
+    for (let i = 0; i < N; i++) { const x = W / 2 + this.restX[i], y = FLOOR_Y - R * 0.7 + this.restY[i]; this.p.push({ x, y, px: x, py: y }); }
+    Object.assign(this, { held: false, fingerX: 0, fingerY: 0, grabOffX: 0, grabOffY: 0, releaseT: 99, lastImpact: 0,
+      state: 'idle', stateT: 0, timer: 2, stepT: 0, t: 0, targetX: 240, blinkT: 3, blink: 0,
+      lookX: 0, lookY: 0, lookTX: 0, lookTY: 0, lookHold: 0, idleFor: 0, hunger: 0, isNight: false, jumpsLeft: 0,
+      vx: 0, vy: 0, food: null, parts: [], ev: { flings: 0, steps: 0, snacks: 0, pets: 0 } });
+    this.centroid();
+  }
+  centroid() {
+    let sx = 0, sy = 0; this.minX = this.minY = 1e9; this.maxX = this.maxY = -1e9;
+    for (const q of this.p) { sx += q.x; sy += q.y; this.minX = Math.min(this.minX, q.x); this.maxX = Math.max(this.maxX, q.x); this.minY = Math.min(this.minY, q.y); this.maxY = Math.max(this.maxY, q.y); }
+    this.cx = sx / N; this.cy = sy / N;
+  }
+  area() { let a = 0; for (let i = 0; i < N; i++) { const j = (i + 1) % N; a += this.p[i].x * this.p[j].y - this.p[j].x * this.p[i].y; } return Math.abs(a) / 2; }
+  addVel(vx, vy, h) { for (const q of this.p) { q.px -= vx * h; q.py -= vy * h; } }
+  onGround() { return this.maxY >= FLOOR_Y - 1; }
+  setState(s, timer = 0) { this.state = s; this.stateT = 0; this.timer = timer; }
+
+  step(h) {
+    const maxD = MAX_SPEED * h, p = this.p;
+    for (const q of p) {
+      let dx = (q.x - q.px) * DAMPING, dy = (q.y - q.py) * DAMPING;
+      const d = Math.hypot(dx, dy); if (d > maxD) { dx *= maxD / d; dy *= maxD / d; }
+      q.px = q.x; q.py = q.y; q.x += dx; q.y += dy + GRAVITY * h * h;
+    }
+    if (this.held) {
+      this.centroid();
+      const dx = this.fingerX - this.grabOffX - this.cx, dy = this.fingerY - this.grabOffY - this.cy;
+      for (let i = 0; i < N; i++) { p[i].x += dx * K_GRAB * this.grabW[i]; p[i].y += dy * K_GRAB * this.grabW[i]; }
+    }
+    const breathe = this.state === 'sleep' ? 0.045 * Math.sin(this.t * 1.6) : 0.02 * Math.sin(this.t * 2.2);
+    const sx = 1 - breathe * 0.5, sy = 1 + breathe, kS = this.held ? K_SHAPE_HELD : K_SHAPE;
+    let perim = 0; for (const e of this.restEdge) perim += e;
+    for (let it = 0; it < 3; it++) {
+      this.centroid();
+      for (let i = 0; i < N; i++) { p[i].x += (this.cx + this.restX[i] * sx - p[i].x) * kS; p[i].y += (this.cy + this.restY[i] * sy - p[i].y) * kS; }
+      for (let i = 0; i < N; i++) {
+        const j = (i + 1) % N, dx = p[j].x - p[i].x, dy = p[j].y - p[i].y, d = Math.hypot(dx, dy);
+        if (d < 0.001) continue;
+        const diff = (d - this.restEdge[i]) / d * 0.5 * K_EDGE;
+        p[i].x += dx * diff; p[i].y += dy * diff; p[j].x -= dx * diff; p[j].y -= dy * diff;
+      }
+      const push = (this.restArea * sx * sy - this.area()) / perim * K_PRESSURE;
+      for (const q of p) { const nx = q.x - this.cx, ny = q.y - this.cy, d = Math.hypot(nx, ny); if (d < 0.001) continue; q.x += nx / d * push; q.y += ny / d * push; }
+    }
+    for (const q of p) {
+      if (q.y > FLOOR_Y) { const v = q.y - q.py; this.lastImpact = Math.max(this.lastImpact, v / h); q.y = FLOOR_Y; q.py = q.y + v * BOUNCE; const vx = q.x - q.px; q.px = q.x - vx * (1 - FRICTION); }
+      if (q.y < 2) { const v = q.y - q.py; q.y = 2; q.py = q.y + v * BOUNCE; }
+      if (q.x < 2) { const v = q.x - q.px; this.lastImpact = Math.max(this.lastImpact, -v / h); q.x = 2; q.px = q.x + v * BOUNCE; }
+      if (q.x > W - 2) { const v = q.x - q.px; this.lastImpact = Math.max(this.lastImpact, v / h); q.x = W - 2; q.px = q.x + v * BOUNCE; }
+    }
+  }
+
+  update(dt) {
+    dt = clamp(dt, 0.001, 1 / 20);
+    const h = dt / SUB, ocx = this.cx, ocy = this.cy;
+    this.lastImpact = 0;
+    for (let s = 0; s < SUB; s++) this.step(h);
+    this.centroid();
+    this.vx = (this.cx - ocx) / dt; this.vy = (this.cy - ocy) / dt;
+    if (!this.held && this.releaseT < 2 && this.lastImpact > 1300 && this.state !== 'dizzy') this.setState('dizzy', 2.2);
+    this.think(dt);
+    if (this.food) {
+      const f = this.food; f.vy += GRAVITY * dt; f.y += f.vy * dt;
+      if (f.y > FLOOR_Y - 6) { f.y = FLOOR_Y - 6; f.vy = Math.abs(f.vy) < 80 ? 0 : -f.vy * 0.35; }
+    }
+    for (const q of this.parts) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+    this.parts = this.parts.filter(q => q.life > 0);
+  }
+  spawn(kind, x, y, vx, vy) { if (this.parts.length < 10) this.parts.push({ kind, x, y, vx, vy, life: kind === 1 ? 2.2 : 1.2 }); }
+
+  think(dt) {
+    this.t += dt; this.stateT += dt; this.releaseT += dt; this.idleFor += dt;
+    if (this.lookHold > 0) this.lookHold -= dt;
+    const h = dt / SUB;
+    if (this.blink > 0) this.blink = Math.max(0, this.blink - dt / 0.16);
+    this.blinkT -= dt; if (this.blinkT <= 0) { this.blink = 1; this.blinkT = frand(2.5, 5.5); }
+    let lx = 0, ly = 0;
+    switch (this.state) {
+      case 'idle':
+        this.timer -= dt;
+        if (this.food) { this.setState('eat'); break; }
+        if ((this.isNight && this.idleFor > 20) || this.idleFor > 300) { this.setState('sleep'); break; }
+        if (this.timer <= 0) {
+          const r = Math.random();
+          if (r < 0.6) { do { this.targetX = frand(R + 20, W - R - 20); } while (Math.abs(this.targetX - this.cx) < 60); this.setState('walk'); this.stepT = 0.2; }
+          else if (r < 0.8) this.setState('look', 2);
+          else { if (this.onGround()) this.addVel(0, -260, h); this.timer = frand(2, 5); }
+        }
+        lx = Math.sin(this.t * 0.7) * 0.3; break;
+      case 'walk': case 'eat': {
+        const eating = this.state === 'eat';
+        if (!eating && this.food) { this.setState('eat'); break; }
+        if (eating && !this.food) { this.setState('idle', 1); break; }
+        const tx = eating ? this.food.x : this.targetX, dx = tx - this.cx, dir = dx > 0 ? 1 : -1;
+        lx = dir; ly = eating ? 0.5 : 0.1;
+        if (eating && Math.abs(dx) < R * 0.8 && this.food.y >= FLOOR_Y - 10) {
+          this.food = null; this.ev.snacks++;
+          for (let k = 0; k < 3; k++) this.spawn(0, this.cx + frand(-15, 15), this.minY, frand(-20, 20), -60);
+          this.setState('happy', 1); this.jumpsLeft = 2; break;
+        }
+        if (!eating && Math.abs(dx) < 10) { this.setState('idle', frand(2, 6)); break; }
+        this.stepT -= dt;
+        if (this.stepT <= 0 && this.onGround()) {
+          const speed = eating ? 130 : 90;
+          this.addVel(dir * Math.min(speed, Math.abs(dx) * 3 + 30), eating ? -200 : -170, h);
+          this.stepT = eating ? 0.38 : 0.5; this.ev.steps++;
+        }
+        break;
+      }
+      case 'look': this.timer -= dt; lx = Math.sin(this.stateT * 2.2); ly = -0.2; if (this.timer <= 0) this.setState('idle', frand(1, 4)); break;
+      case 'sleep': ly = 0.4; if (this.stateT % 1.4 < dt) this.spawn(1, this.cx + R * 0.5, this.minY, 12, -22); if (this.idleFor < 1) this.setState('idle', 1); break;
+      case 'held': lx = clamp(this.vx / 600, -1, 1); ly = clamp(this.vy / 600, -1, 1); break;
+      case 'dizzy': this.timer -= dt; if (this.stateT % 0.35 < dt) this.spawn(2, this.cx + Math.cos(this.t * 5) * R, this.minY - 6, Math.cos(this.t * 5) * 30, -15); if (this.timer <= 0) this.setState('idle', 1.5); break;
+      case 'happy': case 'celebrate': {
+        const big = this.state === 'celebrate'; this.timer -= dt;
+        if (this.jumpsLeft > 0 && this.onGround() && this.stateT > 0.15) {
+          this.addVel(0, big ? -520 : -330, h); this.jumpsLeft--; this.stateT = 0;
+          this.spawn(big ? 2 : 0, this.cx + frand(-20, 20), this.minY, frand(-30, 30), -70);
+        }
+        if (this.jumpsLeft === 0 && this.onGround() && this.timer <= 0) this.setState('idle', frand(2, 4));
+        break;
+      }
+    }
+    const tx = this.lookHold > 0 ? this.lookTX : lx, ty = this.lookHold > 0 ? this.lookTY : ly, k = clamp(dt * 8, 0, 1);
+    this.lookX += (tx - this.lookX) * k; this.lookY += (ty - this.lookY) * k;
+  }
+
+  hitTest(x, y) {
+    const rx = Math.max((this.maxX - this.minX) / 2, R) + 14, ry = Math.max((this.maxY - this.minY) / 2, R) + 14;
+    const dx = (x - this.cx) / rx, dy = (y - this.cy) / ry; return dx * dx + dy * dy <= 1;
+  }
+  grab(x, y) {
+    this.poke(); this.held = true; this.fingerX = x; this.fingerY = y; this.grabOffX = x - this.cx; this.grabOffY = y - this.cy;
+    for (let i = 0; i < N; i++) this.grabW[i] = 1 - 0.6 * clamp(Math.hypot(this.p[i].x - x, this.p[i].y - y) / (2 * R), 0, 1);
+    this.setState('held');
+  }
+  dragTo(x, y) { this.fingerX = x; this.fingerY = y; this.idleFor = 0; }
+  release() { if (!this.held) return; this.held = false; this.releaseT = 0; if (Math.hypot(this.vx, this.vy) > 700) this.ev.flings++; this.setState('idle', 1.5); }
+  poke() { this.idleFor = 0; if (this.state === 'sleep') this.setState('idle', 1); }
+  pet() { this.poke(); this.ev.pets++; this.setState('happy', 0.6); this.jumpsLeft = 2; for (let k = 0; k < 3; k++) this.spawn(0, this.cx + frand(-20, 20), this.minY - 4, frand(-25, 25), frand(-80, -50)); }
+  celebrate() { this.poke(); this.setState('celebrate', 0.5); this.jumpsLeft = 4; }
+  dropFood(x) { this.poke(); this.food = { x: clamp(x, 20, W - 20), y: 10, vy: 0 }; }
+  setLookTarget(x, y, s) { const dx = x - this.cx, dy = y - this.cy, d = Math.max(1, Math.hypot(dx, dy)); this.lookTX = dx / d; this.lookTY = dy / d; this.lookHold = s; }
+
+  // ---- LED drawing with paper texture (same as Blob::draw) ----
+  draw() {
+    const s = 1 / CELL, p = this.p, M = N * 3, sx = [], sy = [];
+    for (let i = 0; i < N; i++) {
+      const p0 = p[(i + N - 1) % N], p1 = p[i], p2 = p[(i + 1) % N], p3 = p[(i + 2) % N];
+      for (let k = 0; k < 3; k++) {
+        const u = k / 3, u2 = u * u, u3 = u2 * u;
+        sx.push(s * 0.5 * (2 * p1.x + (-p0.x + p2.x) * u + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * u2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * u3));
+        sy.push(s * 0.5 * (2 * p1.y + (-p0.y + p2.y) * u + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * u2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * u3));
+      }
+    }
+    const lift = clamp((FLOOR_Y - this.maxY) / 160, 0, 0.8), sw = ((this.maxX - this.minX) * s * 0.5 * (1 - lift)) | 0;
+    for (let x = ((this.cx * s) | 0) - sw; x <= ((this.cx * s) | 0) + sw; x++) L.px(x, FLOOR_LED + 1, 0x24242C);
+
+    const x0 = Math.floor(this.minX * s) - 1, y0 = Math.floor(this.minY * s) - 1;
+    const bw = Math.min(64, Math.ceil(this.maxX * s) - x0 + 2), bh = Math.min(64, Math.ceil(this.maxY * s) - y0 + 2);
+    const mask = new Uint8Array(64 * 64);
+    const inPoly = (x, y) => { let c = false; for (let i = 0, j = M - 1; i < M; j = i++) if ((sy[i] > y) !== (sy[j] > y) && x < (sx[j] - sx[i]) * (y - sy[i]) / (sy[j] - sy[i]) + sx[i]) c = !c; return c; };
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) mask[y * 64 + x] = inPoly(x0 + x + 0.5, y0 + y + 0.5) ? 1 : 0;
+    const inn = (x, y) => x >= 0 && y >= 0 && x < bw && y < bh && mask[y * 64 + x];
+    const base = settings.color, rim = mix(base, 0, 0.42), grainD = mix(base, 0, 0.2), grainL = mix(base, 0xFFFFFF, 0.45),
+          shine = mix(base, 0xFFFFFF, 0.6), under = mix(base, 0, 0.1);
+    const ccx = Math.round(this.cx * s), ccy = Math.round(this.cy * s), wL = (this.maxX - this.minX) * s, hL = (this.maxY - this.minY) * s;
+    for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+      const gx = x0 + x, gy = y0 + y, rx = gx - ccx, ry = gy - ccy, n = hash01(rx, ry);
+      if (inn(x, y)) {
+        const edge = !inn(x - 1, y) || !inn(x + 1, y) || !inn(x, y - 1) || !inn(x, y + 1);
+        let c = base;
+        if (edge) c = rim;
+        else if (rx < -wL * 0.12 && rx > -wL * 0.36 && ry < -hL * 0.12 && ry > -hL * 0.42) c = n > 0.25 ? shine : grainL;
+        else if (n < 0.07) c = grainD; else if (n > 0.93) c = grainL; else if (ry > hL * 0.2) c = under;
+        L.px(gx, gy, c);
+      } else if ((inn(x - 1, y) || inn(x + 1, y) || inn(x, y - 1) || inn(x, y + 1)) && ry < hL * 0.3 && hash01(rx * 3 + 17, ry * 5 + 3) < 0.28) L.px(gx, gy, rim);
+    }
+    this.drawFace(s, wL, hL);
+    if (this.food) { const fx = (this.food.x * s) | 0, fy = (this.food.y * s) | 0; L.px(fx, fy, PAL.ORANGE); L.px(fx + 1, fy, 0xC8642A); L.px(fx, fy + 1, 0xC8642A); L.px(fx + 1, fy + 1, PAL.ORANGE); }
+    const heart = ['.#.#.', '#####', '.###.', '..#..'];
+    for (const q of this.parts) {
+      const x = (q.x * s) | 0, y = (q.y * s) | 0;
+      if (q.kind === 0) heart.forEach((r, j) => [...r].forEach((ch, i) => ch === '#' && L.px(x - 2 + i, y + j, PAL.PINK)));
+      else if (q.kind === 1) text('z', x, y, PAL.DIM, FONT_TINY);
+      else { L.px(x, y, PAL.YELLOW); L.px(x - 1, y, PAL.YELLOW); L.px(x + 1, y, PAL.YELLOW); L.px(x, y - 1, PAL.YELLOW); L.px(x, y + 1, PAL.YELLOW); }
+    }
+  }
+  drawFace(s, wL, hL) {
+    const ink = 0, d = (x, y, c) => L.px(x, y, c);
+    const fx = Math.round(this.cx * s + this.lookX * wL * 0.08 + clamp(this.vx * 0.001, -1, 1));
+    const fy = Math.round(this.cy * s - hL * 0.08 + this.lookY * 1.2);
+    const ex = Math.max(3, Math.round(wL * 0.2)), st = this.state, happy = st === 'happy' || st === 'celebrate';
+    if (happy || st === 'held') { d(fx - ex - 3, fy + 2, PAL.PINK); d(fx - ex - 2, fy + 2, PAL.PINK); d(fx + ex + 3, fy + 2, PAL.PINK); d(fx + ex + 4, fy + 2, PAL.PINK); }
+    for (const side of [-1, 1]) {
+      const x = fx + side * ex - (side < 0 ? 1 : 0), y = fy - 2;
+      if (st === 'sleep') { d(x - 1, y + 1, ink); d(x, y + 2, ink); d(x + 1, y + 2, ink); d(x + 2, y + 1, ink); }
+      else if (st === 'dizzy') { for (let k = -1; k <= 1; k++) { d(x + 1 + k, y + 1 + k, ink); d(x + 1 + k, y + 1 - k, ink); } }
+      else if (happy) { d(x - 1, y + 2, ink); d(x, y + 1, ink); d(x + 1, y + 1, ink); d(x + 2, y + 2, ink); }
+      else if (this.blink > 0.3) { d(x, y + 2, ink); d(x + 1, y + 2, ink); }
+      else { const hh = st === 'held' ? 4 : 3; for (let yy = 0; yy < hh; yy++) { d(x, y + yy, ink); d(x + 1, y + yy, ink); } d(x + (this.lookX > 0.3 ? 1 : 0), y, 0xFFFFFF); }
+    }
+    const my = fy + 3, half = st === 'sleep' ? 1 : 2;
+    for (let k = -half; k <= half; k++) {
+      let y = my; const end = k === -half || k === half;
+      if (st === 'held' || st === 'dizzy') y += ((k + Math.floor(this.t * 8)) & 1) ? -1 : 0;
+      else if (happy) y += end ? -1 : 0; else if (this.hunger > 0.7) y += end ? 1 : 0; else if (st !== 'sleep' && end) y -= 1;
+      d(fx + k, y, ink);
+    }
+    if (happy) { d(fx - half - 1, my - 2, ink); d(fx + half + 1, my - 2, ink); }
+  }
+}
+
+// ======================================================================
+// Screens (same layout as src/Screens.cpp)
+// ======================================================================
+const blob = new Blob();
+const WEEKDAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const QUOTES = ["Bounce back. It's literally what I do.", 'Small steps still move you forward.', 'Drink some water. Blob insists.'];
+let weather = { place: 'DEMO CITY', tempC: 18, feelsC: 16, humidity: 62, windKmh: 11, code: 2, isDay: true,
+  days: [null, { hi: 20, lo: 11, code: 1 }, { hi: 16, lo: 9, code: 61 }, { hi: 14, lo: 7, code: 3 }], utcOffset: null };
+const temp = c => Math.round(settings.fahrenheit ? c * 9 / 5 + 32 : c);
+const unit = () => settings.fahrenheit ? 'F' : 'C';
+function now() { const d = new Date(); return weather.utcOffset === null ? d : new Date(d.getTime() + d.getTimezoneOffset() * 60000 + weather.utcOffset * 1000); }
+function weatherText(c) {
+  if (c === 0) return 'Clear sky'; if (c === 1) return 'Mostly clear'; if (c === 2) return 'Partly cloudy'; if (c === 3) return 'Cloudy';
+  if (c === 45 || c === 48) return 'Foggy'; if (c >= 51 && c <= 57) return 'Drizzle'; if (c >= 61 && c <= 67) return c >= 65 ? 'Heavy rain' : 'Rain';
+  if (c >= 71 && c <= 77) return 'Snow'; if (c >= 80 && c <= 82) return 'Showers'; if (c === 85 || c === 86) return 'Snow showers'; if (c >= 95) return 'Thunderstorm'; return 'Weather';
+}
+function ledBar(x, y, w, h, frac, on) { const lit = Math.round(w * clamp(frac, 0, 1)); L.rect(x, y, w, h, PAL.FAINT); if (lit > 0) L.rect(x, y, lit, h, on); }
+function box(x, y, w, h, c) { L.rect(x, y, w, h, 0); L.frame(x, y, w, h, c); }
+function wrapText(s, x, y, maxW, maxLines, c) {
+  let line = '', lines = 0;
+  for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (textWidth(t) > maxW && line) { if (lines < maxLines) text(line, x, y, c); y += 8; lines++; line = w; } else line = t; }
+  if (line && lines < maxLines) text(line, x, y, c);
+}
+function icon(x, y, s, code, day) {
+  x |= 0; y |= 0;
+  const cloud = (cx, cy, k, c) => { L.circle(cx - k * .22, cy + k * .06, k * .2, c); L.circle(cx + k * .05, cy - k * .08, k * .27, c); L.circle(cx + k * .28, cy + k * .08, k * .17, c); L.rect(cx - k * .4, cy + k * .08, k * .8, k * .2, c); };
+  const sun = (cx, cy) => { const r = Math.max(1, (s * .22) | 0); L.circle(cx, cy, r, PAL.YELLOW); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; L.line(cx + Math.cos(a) * (r + 2), cy + Math.sin(a) * (r + 2), cx + Math.cos(a) * (r + 1 + s * .12), cy + Math.sin(a) * (r + 1 + s * .12), PAL.YELLOW); } };
+  const moon = (cx, cy) => { L.circle(cx, cy, s * .26, 0xF2E6B0); L.circle(cx + s * .13, cy - s * .09, s * .22, 0); };
+  const sky = (ox, oy) => day ? sun(x + (ox | 0), y + (oy | 0)) : moon(x + (ox | 0), y + (oy | 0));
+  if (code === 0) return sky(0, 0);
+  if (code <= 2) { sky(-s * .2, -s * .2); return cloud(x + s * .08, y + s * .1, s * .8, PAL.WHITE); }
+  if (code === 3) { cloud(x - s * .12, y - s * .14, s * .7, PAL.DIM); return cloud(x + s * .06, y + s * .05, s, PAL.WHITE); }
+  if (code === 45 || code === 48) { for (let i = 0; i < 4; i++) L.hline(x - s * .4 + (i & 1), y - s * .25 + i * s * .17, s * .8, PAL.DIM); return; }
+  const snow = (code >= 71 && code <= 77) || code === 85 || code === 86, storm = code >= 95;
+  cloud(x, y - s * .15, s, storm ? PAL.DIM : PAL.WHITE);
+  for (let i = 0; i < 3; i++) { const dx = (x - s * .25 + i * s * .25) | 0, dy = (y + s * .22) | 0;
+    if (snow) L.px(dx, dy + (i & 1), PAL.WHITE); else { L.px(dx, dy, PAL.CYAN); L.px(dx - 1, dy + 1 + (s > 12 ? 1 : 0), PAL.CYAN); } }
+  if (storm) { L.px(x + 1, y + s * .12, PAL.YELLOW); L.px(x, y + s * .12 + 1, PAL.YELLOW); L.px(x + 1, y + s * .12 + 2, PAL.YELLOW); }
+}
+
+let pomo = { running: false, onBreak: false, left: -1, done: 0 };
+const pomoTotal = () => (pomo.onBreak ? settings.breakMin : settings.focusMin) * 60;
+let calShift = 0, showInfo = false;
+const BTN_X = 82, BTN_W = 36, FEED_Y = 22, PLAY_Y = 34, BTN_H = 10, TODO_Y = 31;
+const accent = () => settings.color;
+
+const screens = [
+  { // 1 clock
+    draw(ox) {
+      const d = now(); let hr = d.getHours(); const cx = 60 + ox;
+      if (!settings.use24h) hr = hr % 12 === 0 ? 12 : hr % 12;
+      const s = (settings.use24h ? String(hr).padStart(2, '0') : String(hr)) + ':' + String(d.getMinutes()).padStart(2, '0');
+      const w = textWidth(s, FONT_BIG, 3); let tx = cx - (w >> 1); const colon = d.getSeconds() % 2 === 0;
+      for (const ch of s) { if (ch !== ':' || colon) text(ch, tx, 6, PAL.BLUE, FONT_BIG, 3); tx += textWidth(ch, FONT_BIG, 3) + 3; }
+      if (!settings.use24h) text(d.getHours() < 12 ? 'AM' : 'PM', cx + (w >> 1) + 2, 6, PAL.DIM, FONT_TINY);
+      for (let i = 0; i < 60; i++) L.px(30 + i, 30, i <= d.getSeconds() ? accent() : PAL.FAINT);
+      text(WEEKDAYS[d.getDay()], cx, 35, PAL.PINK, FONT_BIG, 1, 'c');
+      text(`${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`, cx, 45, PAL.DIM, FONT_BIG, 1, 'c');
+      text(temp(weather.tempC) + '`', 117 + ox, 2, PAL.YELLOW, FONT_TINY, 1, 'r');
+      if (showInfo) { box(6 + ox, 8, 108, 46, accent()); text('SETTINGS', cx, 12, PAL.WHITE, FONT_BIG, 1, 'c'); text('ONLINE', cx, 23, PAL.DIM, FONT_TINY, 1, 'c');
+        text('192.168.1.42', cx, 32, accent(), FONT_BIG, 1, 'c'); text('OR BLOB.LOCAL', cx, 44, PAL.DIM, FONT_TINY, 1, 'c'); }
+    },
+    longPress() { showInfo = !showInfo; }, tap() { showInfo = false; },
+  },
+  { // 2 weather
+    draw(ox) {
+      text(fit(weather.place, 100, FONT_TINY), 2 + ox, 2, PAL.DIM, FONT_TINY);
+      icon(15 + ox, 22, 22, weather.code, weather.isDay);
+      text(temp(weather.tempC) + '`' + unit(), 32 + ox, 9, PAL.YELLOW, FONT_BIG, 2);
+      text(fit(weatherText(weather.code), 86), 32 + ox, 26, PAL.WHITE);
+      const wind = settings.fahrenheit ? weather.windKmh * 0.621371 : weather.windKmh;
+      text(`HUM ${weather.humidity}%  WIND ${Math.round(wind)}${settings.fahrenheit ? 'MPH' : 'KMH'}`, 32 + ox, 35, PAL.DIM, FONT_TINY);
+      text(`FEELS LIKE ${temp(weather.feelsC)}\``, 32 + ox, 41, PAL.DIM, FONT_TINY);
+      const wd = now().getDay();
+      for (let i = 1; i <= 3; i++) { const x = ox + 2 + (i - 1) * 39, dd = weather.days[i];
+        L.frame(x, 48, 37, 15, PAL.FAINT); text(WEEKDAYS[(wd + i) % 7].slice(0, 3), x + 2, 50, PAL.PINK, FONT_TINY);
+        text(`${temp(dd.hi)}/${temp(dd.lo)}`, x + 2, 56, PAL.WHITE, FONT_TINY); icon(x + 29, 55, 10, dd.code, true); }
+    },
+  },
+  { // 3 pomodoro
+    update(dt) {
+      if (!pomo.running) return; pomo.left -= dt; if (pomo.left > 0) return;
+      if (!pomo.onBreak) { pomo.done++; pomo.onBreak = true; pomo.left = pomoTotal(); toast('BREAK TIME!'); blob.celebrate(); }
+      else { pomo.onBreak = false; pomo.left = -1; pomo.running = false; toast('BREAK OVER'); }
+    },
+    draw(ox) {
+      const cx = 60 + ox, tot = pomoTotal(), rem = pomo.left < 0 ? tot : pomo.left, col = pomo.onBreak ? PAL.CYAN : PAL.PINK, s = Math.ceil(rem);
+      text(pomo.onBreak ? 'BREAK' : 'FOCUS', cx, 5, col, FONT_BIG, 1, 'c');
+      text(`${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`, cx, 15, PAL.WHITE, FONT_BIG, 3, 'c');
+      ledBar(10 + ox, 40, 100, 2, 1 - rem / tot, col);
+      text(pomo.running ? 'TAP TO PAUSE' : pomo.left < 0 ? 'TAP TO START' : 'PAUSED', cx, 46, PAL.DIM, FONT_TINY, 1, 'c');
+      text(`${pomo.done} DONE`, 117 + ox, 2, PAL.YELLOW, FONT_TINY, 1, 'r'); text('HOLD=RESET', 2 + ox, 2, PAL.FAINT, FONT_TINY);
+    },
+    tap() { if (pomo.left < 0) pomo.left = pomoTotal(); pomo.running = !pomo.running; },
+    knob() { this.tap(); },
+    longPress() { pomo = { running: false, onBreak: false, left: -1, done: pomo.done }; toast('TIMER RESET'); },
+  },
+  { // 4 calendar
+    draw(ox) {
+      const d = now(), m0 = d.getMonth() + calShift, year = d.getFullYear() + Math.floor(m0 / 12), month = ((m0 % 12) + 12) % 12;
+      text(`${MONTHS[month]} ${year}`, 60 + ox, 3, PAL.WHITE, FONT_BIG, 1, 'c'); text('<', 2 + ox, 3, PAL.DIM); text('>', 117 + ox, 3, PAL.DIM, FONT_BIG, 1, 'r');
+      const colW = 16, x0 = 60 - 3 * colW + ox;
+      ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((h, c) => text(h, x0 + c * colW, 13, c >= 5 ? PAL.PINK : PAL.DIM, FONT_TINY, 1, 'c'));
+      const first = (new Date(year, month, 1).getDay() + 6) % 7, nd = new Date(year, month + 1, 0).getDate();
+      for (let day = 1; day <= nd; day++) { const idx = first + day - 1, x = x0 + (idx % 7) * colW, y = 20 + Math.floor(idx / 7) * 7;
+        if (calShift === 0 && day === d.getDate()) { L.rect(x - 5, y - 1, 11, 7, accent()); text(day, x, y, 0, FONT_TINY, 1, 'c'); }
+        else text(day, x, y, idx % 7 >= 5 ? PAL.PINK : PAL.WHITE, FONT_TINY, 1, 'c'); }
+    },
+    tap(x, y) { if (y > 12) return; if (x < 30) calShift--; else if (x > 90) calShift++; else calShift = 0; },
+    knob() { calShift = 0; },
+  },
+  { // 5 stats
+    draw(ox) {
+      const name = fit(settings.name, 80);
+      if (textWidth(name, FONT_BIG, 2) <= 80) text(name, 2 + ox, 3, accent(), FONT_BIG, 2); else text(name, 2 + ox, 6, accent());
+      const m = { sleep: 'ZZZ', held: 'WHEEE!', dizzy: 'DIZZY', happy: 'HAPPY!', celebrate: 'HAPPY!', eat: 'SNACK!' }[blob.state] || (stats.hunger > 70 ? 'HUNGRY' : 'CHILL');
+      text(m, 117 + ox, 3, PAL.YELLOW, FONT_TINY, 1, 'r'); text('BORN TODAY', 2 + ox, 18, PAL.DIM, FONT_TINY);
+      [['HAPPY', stats.happy, PAL.PINK], ['FULL', 100 - stats.hunger, PAL.ORANGE], ['ENERGY', stats.energy, PAL.BLUE]].forEach(([l, v, c], i) => {
+        const y = 25 + i * 7; text(l, 2 + ox, y, PAL.DIM, FONT_TINY); ledBar(27 + ox, y + 1, 50, 3, v / 100, c); });
+      box(BTN_X + ox, FEED_Y, BTN_W, BTN_H, PAL.ORANGE); text('FEED', BTN_X + ox + BTN_W / 2, FEED_Y + 2, PAL.ORANGE, FONT_BIG, 1, 'c');
+      box(BTN_X + ox, PLAY_Y, BTN_W, BTN_H, PAL.PINK); text('PLAY', BTN_X + ox + BTN_W / 2, PLAY_Y + 2, PAL.PINK, FONT_BIG, 1, 'c');
+      text(`PETS ${stats.pets}  FLINGS ${stats.flings}`, 2 + ox, 48, PAL.DIM, FONT_TINY);
+      text(`SNACKS ${stats.snacks}  HOPS ${stats.steps}`, 2 + ox, 54, PAL.DIM, FONT_TINY);
+    },
+    tap(x, y) { if (x < BTN_X - 2) return; if (y >= FEED_Y - 1 && y <= FEED_Y + BTN_H) this.knob(); else if (y >= PLAY_Y - 1 && y <= PLAY_Y + BTN_H) { blob.celebrate(); stats.happy = Math.min(100, stats.happy + 6); } },
+    knob() { if (!blob.food) blob.dropFood(frand(60, 420)); },
+  },
+  { // 6 quote + todo
+    draw(ox) {
+      L.rect(1 + ox, 3, 1, 21, accent()); wrapText(QUOTES[0], 4 + ox, 3, 114, 3, PAL.WHITE);
+      for (let x = 2; x < 118; x += 2) L.px(x + ox, 27, PAL.FAINT);
+      todos.slice(0, 4).forEach((t, r) => { const y = TODO_Y + r * 8, c = t.done ? accent() : PAL.DIM;
+        L.frame(2 + ox, y + 1, 5, 5, c); if (t.done) L.rect(3 + ox, y + 2, 3, 3, c);
+        const w = text(fit(t.text, 108), 10 + ox, y, t.done ? PAL.DIM : PAL.WHITE); if (t.done) L.hline(10 + ox, y + 3, w, PAL.DIM); });
+    },
+    tap(x, y) { for (let r = 0; r < 4 && r < todos.length; r++) { const ry = TODO_Y + r * 8; if (y >= ry - 1 && y < ry + 7) { todos[r].done = !todos[r].done; if (todos[r].done) blob.pet(); } } },
+  },
+];
+
+// ======================================================================
+// App loop, input, transitions (mirrors src/main.cpp)
+// ======================================================================
+let cur = 0, prev = 0, dir = 1, trans = 1, toastMsg = '', toastUntil = 0;
+function toast(m, ms = 2500) { toastMsg = m; toastUntil = performance.now() + ms; }
+function goTo(i, d) { i = ((i % screens.length) + screens.length) % screens.length; if (i === cur) return; prev = cur; cur = i; dir = d; trans = 0; }
+
+let mode = null, sx, sy, lx, ly, t0, longFired;
+function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); sx = lx = x; sy = ly = y; t0 = performance.now(); longFired = false;
+  if (blob.hitTest(x, y)) { mode = 'grab'; blob.grab(x, y); cv.style.cursor = 'grabbing'; } else mode = 'pending';
+});
+cv.addEventListener('pointermove', e => {
+  if (!mode) return; const [x, y] = pos(e); lx = x; ly = y; const dx = lx - sx, dy = ly - sy;
+  if (mode === 'grab') blob.dragTo(x, y);
+  else if (mode === 'pending') { blob.setLookTarget(x, y, 0.6); if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.2) mode = 'swipe'; }
+});
+cv.addEventListener('pointerup', () => {
+  if (!mode) return; const dx = lx - sx, dy = ly - sy, dist = Math.abs(dx) + Math.abs(dy), t = performance.now() - t0;
+  if (mode === 'grab') { blob.release(); if (t < 260 && dist < 14) blob.pet(); cv.style.cursor = 'grab'; }
+  else if (mode === 'swipe') dx < 0 ? goTo(cur + 1, 1) : goTo(cur - 1, -1);
+  else if (mode === 'pending' && !longFired && dist < 20) { screens[cur].tap?.(lx / CELL, ly / CELL); blob.setLookTarget(lx, ly, 1.2); }
+  mode = null;
+});
+cv.addEventListener('wheel', e => { e.preventDefault(); e.deltaY > 0 ? goTo(cur + 1, 1) : goTo(cur - 1, -1); blob.poke(); }, { passive: false });
+document.getElementById('knob').onclick = () => screens[cur].knob?.();
+document.getElementById('kUp').onclick = () => goTo(cur - 1, -1);
+document.getElementById('kDown').onclick = () => goTo(cur + 1, 1);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(cur + 1, 1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(cur - 1, -1);
+  if (e.key === ' ') { e.preventDefault(); screens[cur].knob?.(); }
+});
+
+// settings panel
+const segs = (id, fn) => document.getElementById(id).onclick = e => { if (!e.target.dataset.v) return; [...e.currentTarget.children].forEach(b => b.classList.toggle('on', b === e.target)); fn(e.target.dataset.v); };
+segs('clock', v => settings.use24h = v === '24');
+segs('units', v => settings.fahrenheit = v === 'F');
+function setColor(hex) {
+  settings.color = hexToInt(hex); document.getElementById('color').value = hex;
+  document.documentElement.style.setProperty('--accent', hex);
+  document.getElementById('device').style.background = `linear-gradient(160deg, ${hex}, ${'#' + mix(hexToInt(hex), 0, 0.25).toString(16).padStart(6, '0')})`;
+}
+document.getElementById('color').oninput = e => setColor(e.target.value);
+['#5ee6b0', '#3f7bff', '#ff4f8b', '#ffc23d', '#b86bff', '#ff8a3d', '#3de0ff', '#f4f1ea'].forEach(c => {
+  const s = document.createElement('span'); s.style.background = c; s.onclick = () => setColor(c); document.getElementById('sw').appendChild(s);
+});
+document.getElementById('night').onchange = e => settings.night = e.target.checked;
+async function loadCity() {
+  const name = document.getElementById('city').value.trim(); if (!name) return;
+  try {
+    const geo = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(name))).json();
+    const r = geo.results?.[0]; if (!r) return toast('CITY NOT FOUND');
+    const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4`)).json();
+    weather = { place: `${r.name}, ${r.country_code}`, tempC: w.current.temperature_2m, feelsC: w.current.apparent_temperature,
+      humidity: w.current.relative_humidity_2m, windKmh: w.current.wind_speed_10m, code: w.current.weather_code, isDay: w.current.is_day === 1,
+      days: [0, 1, 2, 3].map(i => ({ hi: w.daily.temperature_2m_max[i], lo: w.daily.temperature_2m_min[i], code: w.daily.weather_code[i] })), utcOffset: w.utc_offset_seconds };
+    toast(r.name);
+  } catch { toast('NO INTERNET'); }
+}
+document.getElementById('go').onclick = loadCity;
+document.getElementById('city').onkeydown = e => { if (e.key === 'Enter') loadCity(); };
+
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (mode === 'pending' && !longFired && t - t0 > 700 && Math.abs(lx - sx) + Math.abs(ly - sy) < 20) { longFired = true; screens[cur].longPress?.(lx / CELL, ly / CELL); }
+  screens.forEach(s => s.update?.(dt));
+  blob.isNight = settings.night; blob.hunger = stats.hunger / 100;
+  blob.update(dt);
+  stats.pets += blob.ev.pets; stats.happy = Math.min(100, stats.happy + 8 * blob.ev.pets);
+  stats.snacks += blob.ev.snacks; stats.hunger = Math.max(0, stats.hunger - 30 * blob.ev.snacks);
+  stats.flings += blob.ev.flings; stats.steps += blob.ev.steps; blob.ev = { flings: 0, steps: 0, snacks: 0, pets: 0 };
+  stats.hunger = Math.min(100, stats.hunger + dt * 0.4);  // sped up for the demo
+  if (trans < 1) trans = Math.min(1, trans + dt / 0.28);
+
+  L.clear();
+  if (trans < 1) { const e = 1 - (1 - trans) ** 3; screens[prev].draw(Math.round(-dir * LW * e)); screens[cur].draw(Math.round(dir * LW * (1 - e))); }
+  else screens[cur].draw(0);
+  for (let i = 0; i < screens.length; i++) { const x = 60 - (screens.length - 1) * 2 + i * 4; L.px(x, 0, i === cur ? accent() : PAL.FAINT); if (i === cur) L.px(x + 1, 0, accent()); }
+  blob.draw();
+  if (t < toastUntil) { const w = textWidth(toastMsg) + 6; L.rect(60 - (w >> 1), 53, w, 11, 0); L.frame(60 - (w >> 1), 53, w, 11, accent()); text(toastMsg, 60, 55, PAL.WHITE, FONT_BIG, 1, 'c'); }
+  present(settings.night ? 0.45 : 1);
+  requestAnimationFrame(frame);
+}
+toast("HI! I'M BLOB", 3000);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
