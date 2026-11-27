@@ -69,7 +69,7 @@ The full pin table is in **[docs/HARDWARE.md](docs/HARDWARE.md)**, and the pins 
 
 ![Case preview](docs/images/case-preview.png)
 
-The case is a parametric design in [`hardware/case.py`](hardware/case.py). It outputs three ready-to-print STL files in [`hardware/stl/`](hardware/stl):
+The editable CAD source is [`hardware/case.scad`](hardware/case.scad). Open it in [OpenSCAD](https://openscad.org), change the measurements at the top, press F6, then use File → Export → STL. The same design is also in [`hardware/case.py`](hardware/case.py), which generates the three ready-to-print STL files in [`hardware/stl/`](hardware/stl):
 
 | File | What it is |
 |------|------------|
@@ -155,7 +155,8 @@ docs/
   HARDWARE.md    parts list and wiring
   images/        screenshots, wiring diagram, case preview
 hardware/
-  case.py        parametric case design (CAD source)
+  case.scad      editable case design (OpenSCAD)
+  case.py        same design in Python, makes the STLs
   stl/           ready-to-print case files
   render_preview.py  makes docs/images/case-preview.png
 tools/
