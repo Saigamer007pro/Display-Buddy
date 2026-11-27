@@ -1,7 +1,7 @@
 ---
 title: "Desk Buddy"
 author: "Saikrish"
-description: "A tiny desk screen built on an ESP32-S3 with a 3.5-inch touch screen, styled like a glowing pixel LED matrix. Swipe or turn the knob to switch between a clock, live weather, a Pomodoro focus timer, a calendar, and a quote + to-do list. A squishy jelly pet called Blob lives at the bottom of the screen. It wanders around and sleeps, and you can grab it and fling it around when you're bored."
+description: "A tiny pixel-style desk screen with a clock, weather and focus timer, plus a squishy pet blob you can fling around"
 created_at: "2026-11-23"
 ---
 
