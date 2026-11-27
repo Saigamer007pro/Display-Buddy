@@ -1,15 +1,15 @@
 ---
 title: "Desk Buddy"
 author: "Saikrish"
-description: "A tiny desk screen built on an ESP32-S3 with a 3.5\" touch screen, styled like a glowing pixel LED matrix. Swipe or turn the knob to switch between a clock, live weather, a Pomodoro focus timer, a calendar, and a quote + to-do list. A squishy jelly pet called Blob lives at the bottom of the screen. It wanders around and sleeps, and you can grab it and fling it around when you're bored."
-created_at: "2026-11-27"
+description: "A tiny desk screen built on an ESP32-S3 with a 3.5-inch touch screen, styled like a glowing pixel LED matrix. Swipe or turn the knob to switch between a clock, live weather, a Pomodoro focus timer, a calendar, and a quote + to-do list. A squishy jelly pet called Blob lives at the bottom of the screen. It wanders around and sleeps, and you can grab it and fling it around when you're bored."
+created_at: "2026-11-23"
 ---
 
 # November 23: Brainstormed the idea
 
 I spent around 2 hours just trying to come up with ideas, and then I got the idea for Desk Buddy. I added more features as I went. I ran into some pen issues, but nevertheless came out with the final idea.
 
-![brainstorm ideas: flight radar, desk help, song player](docs/images/journal/brainstorm-ideas.webp)
+![brainstorm ideas: flight radar, desk help, song player](docs/images/journal/brainstorm-ideas.jpg)
 
 **Total time spent: 1 hour**
 
@@ -17,7 +17,7 @@ I spent around 2 hours just trying to come up with ideas, and then I got the ide
 
 Started coding and started planning which supplies to use. I was thinking about multiple screens, which one to actually use, and which were the cheapest.
 
-![Desk Buddy sketch: clock, stand, throwable blob, timer, rotate wheel](docs/images/journal/desk-buddy-sketch.webp)
+![Desk Buddy sketch: clock, stand, throwable blob, timer, rotate wheel](docs/images/journal/desk-buddy-sketch.jpg)
 
 **Total time spent: 2 hours**
 
