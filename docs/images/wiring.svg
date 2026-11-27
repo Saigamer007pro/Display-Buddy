@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="Verdana, sans-serif">
+<rect width="1100" height="640" fill="#ffffff"/>
+<text x="550" y="38" text-anchor="middle" font-size="22" font-weight="bold" fill="#111">Display Buddy wiring</text>
+<rect x="40" y="80" width="230" height="482" rx="10" fill="#263238"/>
+<text x="155" y="104" text-anchor="middle" font-size="14" fill="#fff" font-weight="bold">3.5" ST7796S + FT6336U</text>
+<rect x="470" y="80" width="180" height="526" rx="10" fill="#0d47a1"/>
+<text x="560" y="104" text-anchor="middle" font-size="14" fill="#fff" font-weight="bold">ESP32-S3 N16R8</text>
+<text x="560" y="134" text-anchor="middle" font-size="12" fill="#fff">3V3</text>
+<circle cx="470" cy="130" r="4" fill="#ffd54f"/><circle cx="650" cy="130" r="4" fill="#ffd54f"/>
+<text x="560" y="162" text-anchor="middle" font-size="12" fill="#fff">GND</text>
+<circle cx="470" cy="158" r="4" fill="#ffd54f"/><circle cx="650" cy="158" r="4" fill="#ffd54f"/>
+<text x="560" y="190" text-anchor="middle" font-size="12" fill="#fff">GPIO10</text>
+<circle cx="470" cy="186" r="4" fill="#ffd54f"/><circle cx="650" cy="186" r="4" fill="#ffd54f"/>
+<text x="560" y="218" text-anchor="middle" font-size="12" fill="#fff">GPIO14</text>
+<circle cx="470" cy="214" r="4" fill="#ffd54f"/><circle cx="650" cy="214" r="4" fill="#ffd54f"/>
+<text x="560" y="246" text-anchor="middle" font-size="12" fill="#fff">GPIO9</text>
+<circle cx="470" cy="242" r="4" fill="#ffd54f"/><circle cx="650" cy="242" r="4" fill="#ffd54f"/>
+<text x="560" y="274" text-anchor="middle" font-size="12" fill="#fff">GPIO11</text>
+<circle cx="470" cy="270" r="4" fill="#ffd54f"/><circle cx="650" cy="270" r="4" fill="#ffd54f"/>
+<text x="560" y="302" text-anchor="middle" font-size="12" fill="#fff">GPIO12</text>
+<circle cx="470" cy="298" r="4" fill="#ffd54f"/><circle cx="650" cy="298" r="4" fill="#ffd54f"/>
+<text x="560" y="330" text-anchor="middle" font-size="12" fill="#fff">GPIO21</text>
+<circle cx="470" cy="326" r="4" fill="#ffd54f"/><circle cx="650" cy="326" r="4" fill="#ffd54f"/>
+<text x="560" y="358" text-anchor="middle" font-size="12" fill="#fff">GPIO13</text>
+<circle cx="470" cy="354" r="4" fill="#ffd54f"/><circle cx="650" cy="354" r="4" fill="#ffd54f"/>
+<text x="560" y="386" text-anchor="middle" font-size="12" fill="#fff">GPIO18</text>
+<circle cx="470" cy="382" r="4" fill="#ffd54f"/><circle cx="650" cy="382" r="4" fill="#ffd54f"/>
+<text x="560" y="414" text-anchor="middle" font-size="12" fill="#fff">GPIO16</text>
+<circle cx="470" cy="410" r="4" fill="#ffd54f"/><circle cx="650" cy="410" r="4" fill="#ffd54f"/>
+<text x="560" y="442" text-anchor="middle" font-size="12" fill="#fff">GPIO8</text>
+<circle cx="470" cy="438" r="4" fill="#ffd54f"/><circle cx="650" cy="438" r="4" fill="#ffd54f"/>
+<text x="560" y="470" text-anchor="middle" font-size="12" fill="#fff">GPIO17</text>
+<circle cx="470" cy="466" r="4" fill="#ffd54f"/><circle cx="650" cy="466" r="4" fill="#ffd54f"/>
+<text x="560" y="498" text-anchor="middle" font-size="12" fill="#fff">GPIO4</text>
+<circle cx="470" cy="494" r="4" fill="#ffd54f"/><circle cx="650" cy="494" r="4" fill="#ffd54f"/>
+<text x="560" y="526" text-anchor="middle" font-size="12" fill="#fff">GPIO5</text>
+<circle cx="470" cy="522" r="4" fill="#ffd54f"/><circle cx="650" cy="522" r="4" fill="#ffd54f"/>
+<text x="560" y="554" text-anchor="middle" font-size="12" fill="#fff">GPIO6</text>
+<circle cx="470" cy="550" r="4" fill="#ffd54f"/><circle cx="650" cy="550" r="4" fill="#ffd54f"/>
+<text x="560" y="582" text-anchor="middle" font-size="12" fill="#fff">GPIO7</text>
+<circle cx="470" cy="578" r="4" fill="#ffd54f"/><circle cx="650" cy="578" r="4" fill="#ffd54f"/>
+<text x="256" y="134" text-anchor="end" font-size="12" fill="#fff">VCC</text>
+<circle cx="270" cy="130" r="4" fill="#ffd54f"/>
+<path d="M270,130 C390,130 340,130 470,130" stroke="#e53935" stroke-width="3" fill="none"/>
+<text x="256" y="168" text-anchor="end" font-size="12" fill="#fff">GND</text>
+<circle cx="270" cy="164" r="4" fill="#ffd54f"/>
+<path d="M270,164 C390,164 340,158 470,158" stroke="#222222" stroke-width="3" fill="none"/>
+<text x="256" y="202" text-anchor="end" font-size="12" fill="#fff">CS</text>
+<circle cx="270" cy="198" r="4" fill="#ffd54f"/>
+<path d="M270,198 C390,198 340,186 470,186" stroke="#fb8c00" stroke-width="3" fill="none"/>
+<text x="256" y="236" text-anchor="end" font-size="12" fill="#fff">RESET</text>
+<circle cx="270" cy="232" r="4" fill="#ffd54f"/>
+<path d="M270,232 C390,232 340,214 470,214" stroke="#8e24aa" stroke-width="3" fill="none"/>
+<text x="256" y="270" text-anchor="end" font-size="12" fill="#fff">DC/RS</text>
+<circle cx="270" cy="266" r="4" fill="#ffd54f"/>
+<path d="M270,266 C390,266 340,242 470,242" stroke="#43a047" stroke-width="3" fill="none"/>
+<text x="256" y="304" text-anchor="end" font-size="12" fill="#fff">SDI/MOSI</text>
+<circle cx="270" cy="300" r="4" fill="#ffd54f"/>
+<path d="M270,300 C390,300 340,270 470,270" stroke="#1e88e5" stroke-width="3" fill="none"/>
+<text x="256" y="338" text-anchor="end" font-size="12" fill="#fff">SCK</text>
+<circle cx="270" cy="334" r="4" fill="#ffd54f"/>
+<path d="M270,334 C390,334 340,298 470,298" stroke="#fdd835" stroke-width="3" fill="none"/>
+<text x="256" y="372" text-anchor="end" font-size="12" fill="#fff">LED</text>
+<circle cx="270" cy="368" r="4" fill="#ffd54f"/>
+<path d="M270,368 C390,368 340,326 470,326" stroke="#00acc1" stroke-width="3" fill="none"/>
+<text x="256" y="406" text-anchor="end" font-size="12" fill="#fff">SDO/MISO</text>
+<circle cx="270" cy="402" r="4" fill="#ffd54f"/>
+<path d="M270,402 C390,402 340,354 470,354" stroke="#6d4c41" stroke-width="3" fill="none"/>
+<text x="256" y="440" text-anchor="end" font-size="12" fill="#fff">CTP_SCL</text>
+<circle cx="270" cy="436" r="4" fill="#ffd54f"/>
+<path d="M270,436 C390,436 340,382 470,382" stroke="#f06292" stroke-width="3" fill="none"/>
+<text x="256" y="474" text-anchor="end" font-size="12" fill="#fff">CTP_RST</text>
+<circle cx="270" cy="470" r="4" fill="#ffd54f"/>
+<path d="M270,470 C390,470 340,410 470,410" stroke="#7cb342" stroke-width="3" fill="none"/>
+<text x="256" y="508" text-anchor="end" font-size="12" fill="#fff">CTP_SDA</text>
+<circle cx="270" cy="504" r="4" fill="#ffd54f"/>
+<path d="M270,504 C390,504 340,438 470,438" stroke="#5c6bc0" stroke-width="3" fill="none"/>
+<text x="256" y="542" text-anchor="end" font-size="12" fill="#fff">CTP_INT</text>
+<circle cx="270" cy="538" r="4" fill="#ffd54f"/>
+<path d="M270,538 C390,538 340,466 470,466" stroke="#ff7043" stroke-width="3" fill="none"/>
+<rect x="860" y="110" width="215" height="176" rx="10" fill="#37474f"/>
+<text x="967" y="134" text-anchor="middle" font-size="14" fill="#fff" font-weight="bold">EC11 rotary encoder</text>
+<text x="874" y="164" font-size="12" fill="#fff">A (CLK)</text>
+<circle cx="860" cy="160" r="4" fill="#ffd54f"/>
+<path d="M860,160 C750,160 760,494 650,494" stroke="#1e88e5" stroke-width="3" fill="none"/>
+<text x="874" y="198" font-size="12" fill="#fff">B (DT)</text>
+<circle cx="860" cy="194" r="4" fill="#ffd54f"/>
+<path d="M860,194 C750,194 760,522 650,522" stroke="#43a047" stroke-width="3" fill="none"/>
+<text x="874" y="232" font-size="12" fill="#fff">SW</text>
+<circle cx="860" cy="228" r="4" fill="#ffd54f"/>
+<path d="M860,228 C750,228 760,550 650,550" stroke="#fb8c00" stroke-width="3" fill="none"/>
+<text x="874" y="266" font-size="12" fill="#fff">C + SW2</text>
+<circle cx="860" cy="262" r="4" fill="#ffd54f"/>
+<path d="M860,262 C750,262 760,158 650,158" stroke="#222222" stroke-width="3" fill="none"/>
+<rect x="860" y="326" width="215" height="108" rx="10" fill="#37474f"/>
+<text x="967" y="350" text-anchor="middle" font-size="14" fill="#fff" font-weight="bold">Passive buzzer</text>
+<text x="874" y="380" font-size="12" fill="#fff">+</text>
+<circle cx="860" cy="376" r="4" fill="#ffd54f"/>
+<path d="M860,376 C750,376 760,578 650,578" stroke="#e53935" stroke-width="3" fill="none"/>
+<text x="874" y="414" font-size="12" fill="#fff">-</text>
+<circle cx="860" cy="410" r="4" fill="#ffd54f"/>
+<path d="M860,410 C750,410 760,158 650,158" stroke="#222222" stroke-width="3" fill="none"/>
+<text x="550" y="622" text-anchor="middle" font-size="12" fill="#555">Pins match src/config.h. All GND pins go to a common ground. Leave the SD card pins on the screen unconnected.</text>
+</svg>

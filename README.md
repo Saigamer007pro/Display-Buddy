@@ -2,6 +2,16 @@
 
 A tiny desk screen (about 7 × 5 cm) with a pet called **Blob** living on it.
 
+![Display Buddy clock screen](docs/images/screen-clock.png)
+
+| Weather | Focus timer | Calendar |
+|---|---|---|
+| ![weather](docs/images/screen-weather.png) | ![focus timer](docs/images/screen-focus.png) | ![calendar](docs/images/screen-calendar.png) |
+| **Blob stats** | **Quote + to-do** | **Grabbing Blob** |
+| ![stats](docs/images/screen-stats.png) | ![to-do](docs/images/screen-todo.png) | ![grabbed](docs/images/blob-grabbed.png) |
+
+*Screenshots are from the browser simulator, which runs the same code as the firmware. Photos of the real build will go here once the parts arrive.*
+
 Swipe the screen or turn the knob to flip through:
 
 1. **Clock:** big time (12h or 24h) and the date
@@ -22,19 +32,59 @@ Blob lives at the bottom of every screen. It's a **jelly slime** with real squis
 - It has eyes and a single-line mouth that bends with its mood (smile, flat, frown, wobbly).
 - You choose its **colour** and **name**.
 
+| Happy | Sleeping | Dizzy |
+|---|---|---|
+| ![happy](docs/images/blob-happy.png) | ![sleeping](docs/images/blob-sleep.png) | ![dizzy](docs/images/blob-dizzy.png) |
+
 ## Try it without hardware
 
 Open `simulator/index.html` in a browser (double-click it). It runs the same physics and screens as the firmware, so you can drag and fling Blob with the mouse. Typing a city there loads real weather.
 
 ## Hardware
 
-See **[docs/HARDWARE.md](docs/HARDWARE.md)** for the parts list (about $30 – 45) and wiring.
+### Bill of materials
 
-The short version:
-- ESP32-S3 N16R8 dev board
-- 3.5" ST7796S 480×320 SPI screen with FT6336U capacitive touch
-- EC11 rotary encoder
-- passive buzzer
+Also in [BOM.csv](BOM.csv). Prices are rough estimates.
+
+| # | Part | Search for | Qty | Approx. cost (USD) |
+|---|------|------------|-----|-----------|
+| 1 | ESP32-S3 dev board (needs PSRAM) | ESP32-S3-DevKitC-1 N16R8 | 1 | $12.00 |
+| 2 | 3.5" 480×320 SPI capacitive touch screen | 3.5 inch ST7796S SPI capacitive touch FT6336U | 1 | $18.00 |
+| 3 | Rotary encoder with push button | EC11 rotary encoder with switch | 1 | $1.50 |
+| 4 | Knob cap | 6 mm D-shaft knob, 15 mm | 1 | $0.50 |
+| 5 | Passive piezo buzzer | passive buzzer 3.3V | 1 | $0.50 |
+| 6 | Jumper wires | female-female dupont, 10 cm | 1 pack | $3.00 |
+| 7 | USB-C cable | USB-C data cable | 1 | $3.00 |
+| 8 | Screws | M3 × 8 mm self-tapping | 2 | $0.20 |
+| 9 | 3D-printed case | `hardware/stl/` (front, back, stand) | 1 | ~$2.00 (about 60 g PLA) |
+| | **Total** | | | **≈ $40.70** |
+
+### Wiring
+
+![Wiring diagram](docs/images/wiring.svg)
+
+The full pin table is in **[docs/HARDWARE.md](docs/HARDWARE.md)**, and the pins are set in `src/config.h`.
+
+### Case (3D printed)
+
+![Case preview](docs/images/case-preview.png)
+
+The case is a parametric design in [`hardware/case.py`](hardware/case.py). It outputs three ready-to-print STL files in [`hardware/stl/`](hardware/stl):
+
+| File | What it is |
+|------|------------|
+| `case_front.stl` | Front shell with the screen window, knob hole, USB-C slot and screw posts |
+| `case_back.stl` | Back lid that press-fits in, with 2 screws, vents and buzzer holes |
+| `stand.stl` | Desk stand that holds it tilted back |
+
+The outside is 128.6 × 67.6 × 30 mm. Screen modules vary slightly between sellers, so **measure yours and edit the numbers at the top of `case.py` before printing**. Then regenerate the STLs:
+
+```
+pip install manifold3d numpy
+python hardware/case.py
+```
+
+The case hasn't been test-printed yet.
 
 ## Flashing the firmware
 
@@ -103,8 +153,15 @@ simulator/
   index.html     browser version for testing without hardware
 docs/
   HARDWARE.md    parts list and wiring
+  images/        screenshots, wiring diagram, case preview
+hardware/
+  case.py        parametric case design (CAD source)
+  stl/           ready-to-print case files
+  render_preview.py  makes docs/images/case-preview.png
 tools/
   gen_font.py    draw/edit the pixel font glyphs here, then run it
+  gen_wiring.py  makes docs/images/wiring.svg
+BOM.csv          bill of materials
 ```
 
 ## How the blob physics works
@@ -122,7 +179,7 @@ All the tuning numbers are at the top of `src/Blob.cpp`.
 
 ### How the pixel look works
 
-Every screen draws onto a tiny 120 � 80 canvas (`Led.cpp`), where each pixel is one "LED". Each frame, `ledPresent()` turns every LED into a 4 � 4 block on the real screen: a round dot with dimmer corners and a faint glow in the gap. Unlit LEDs are drawn as dark grey dots, so you can see the matrix grid.
+Every screen draws onto a tiny 120 × 80 canvas (`Led.cpp`), where each pixel is one "LED". Each frame, `ledPresent()` turns every LED into a 4 × 4 block on the real screen: a round dot with dimmer corners and a faint glow in the gap. Unlit LEDs are drawn as dark grey dots, so you can see the matrix grid.
 
 The physics still runs at full screen resolution so the movement stays smooth. Only the drawing is pixelated.
 
