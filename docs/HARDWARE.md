@@ -12,7 +12,7 @@
 | 6 | **USB-C cable** | data cable, for flashing + power | 1 | $3 |
 | 7 | *(optional)* **Case** | 3D-printed enclosure + 4× M3 screws | 1 | ~$2 filament |
 
-**Total: about $30 – 45.**
+**Total: about $49 for parts, about $64 with shipping.** See [BOM.csv](../BOM.csv) for links to every part.
 
 **Size:** the screen's picture area is about **7.4 × 4.9 cm**, which is close to the 8 × 5 cm you wanted. The whole board is about 9.8 × 6 cm.
 

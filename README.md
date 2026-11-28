@@ -44,20 +44,20 @@ Open `simulator/index.html` in a browser (double-click it). It runs the same phy
 
 ### Bill of materials
 
-Also in [BOM.csv](BOM.csv). Prices are rough estimates.
+Also in [BOM.csv](BOM.csv). Prices are approximate, so check each store at checkout.
 
-| # | Part | Search for | Qty | Approx. cost (USD) |
-|---|------|------------|-----|-----------|
-| 1 | ESP32-S3 dev board (needs PSRAM) | ESP32-S3-DevKitC-1 N16R8 | 1 | $12.00 |
-| 2 | 3.5" 480×320 SPI capacitive touch screen | 3.5 inch ST7796S SPI capacitive touch FT6336U | 1 | $18.00 |
-| 3 | Rotary encoder with push button | EC11 rotary encoder with switch | 1 | $1.50 |
-| 4 | Knob cap | 6 mm D-shaft knob, 15 mm | 1 | $0.50 |
-| 5 | Passive piezo buzzer | passive buzzer 3.3V | 1 | $0.50 |
-| 6 | Jumper wires | female-female dupont, 10 cm | 1 pack | $3.00 |
-| 7 | USB-C cable | USB-C data cable | 1 | $3.00 |
-| 8 | Screws | M3 × 8 mm self-tapping | 2 | $0.20 |
-| 9 | 3D-printed case | `hardware/stl/` (front, back, stand) | 1 | ~$2.00 (about 60 g PLA) |
-| | **Total** | | | **≈ $40.70** |
+| # | Part | Qty | Unit price | Total | Link |
+|---|------|-----|-----------|-------|------|
+| 1 | ESP32-S3-DevKitC-1 **N16R8** dev board (USB-C) | 1 | $12.00 | $12.00 | [Amazon](https://www.amazon.com/FORIOT-ESP32-S3-DevKitC-1-Development-Bluetooth/dp/B0H8MS1WS1) |
+| 2 | 3.5" 320×480 capacitive touch LCD (ST7796S + FT6336U) | 1 | $18.99 | $18.99 | [Waveshare](https://www.waveshare.com/3.5inch-Capacitive-Touch-LCD.htm) |
+| 3 | Rotary encoder + knob | 1 | $4.50 | $4.50 | [Adafruit](https://www.adafruit.com/product/377) |
+| 4 | Piezo buzzer PS1240 (passive) | 1 | $1.50 | $1.50 | [Adafruit](https://www.adafruit.com/product/160) |
+| 5 | Female/female jumper wires, 40 × 6" | 1 | $3.95 | $3.95 | [Adafruit](https://www.adafruit.com/product/266) |
+| 6 | USB-A to USB-C cable, 1 ft | 1 | $3.95 | $3.95 | [Adafruit](https://www.adafruit.com/product/4473) |
+| 7 | M3 self-threading screws (10 pack) | 1 | $2.00 | $2.00 | [OpenBuilds](https://openbuildspartstore.com/m3-self-threading-screws-10-pack/) |
+| 8 | 3D-printed case (front + back + stand) | 1 | $2.00 | $2.00 | printed from `hardware/stl/` |
+| 9 | Shipping (estimate) | 1 | $15.00 | $15.00 | |
+| | **Total including shipping** | | | **$63.89** | |
 
 ### Wiring
 
