@@ -1,11 +1,10 @@
 Item,Part,Qty,Unit price (USD),Total (USD),Link,Notes
-1,ESP32-S3-DevKitC-1 N16R8 dev board (USB-C),1,12.00,12.00,https://www.amazon.com/FORIOT-ESP32-S3-DevKitC-1-Development-Bluetooth/dp/B0H8MS1WS1,Must be the N16R8 (8 MB PSRAM) version
-2,3.5in 320x480 capacitive touch LCD (ST7796S + FT6336U),1,18.99,18.99,https://www.waveshare.com/3.5inch-Capacitive-Touch-LCD.htm,Waveshare SKU 29318; comes with cables
-3,Rotary encoder + knob (Adafruit Rotary Encoder + Extras),1,4.50,4.50,https://www.adafruit.com/product/377,Includes the knob
-4,Piezo buzzer PS1240 (passive),1,1.50,1.50,https://www.adafruit.com/product/160,
-5,Female/female jumper wires 40 x 6in,1,3.95,3.95,https://www.adafruit.com/product/266,
-6,USB-A to USB-C cable 1 ft,1,3.95,3.95,https://www.adafruit.com/product/4473,For power and flashing
-7,M3 self-threading screws (10 pack),1,2.00,2.00,https://openbuildspartstore.com/m3-self-threading-screws-10-pack/,Closes the back lid (uses 2)
-8,3D-printed case (front + back + stand),1,2.00,2.00,,Printed from hardware/stl (about 60 g PLA)
-9,Shipping (estimate across the stores above),1,15.00,15.00,,Varies by location
-,Total including shipping,,,63.89,,Prices are approximate; check each store at checkout
+1,Hosyond ESP32-S3 dev board N16R8 USB-C (3 pack),1,18.99,18.99,https://www.amazon.com/dp/B0F5QCK6X5,Uses 1; must be N16R8 (8 MB PSRAM)
+2,Haldzemo 3.5in IPS 320x480 capacitive touch screen (ST7796S + FT6336U),1,18.88,18.88,https://www.amazon.com/dp/B0G8Z7T9TM,
+3,WWZMDiB EC11 rotary encoder with push button + knob (6 pack),1,8.88,8.88,https://www.amazon.com/dp/B0C6Q67V97,Uses 1
+4,Passive buzzer module (5 pack),1,6.99,6.99,https://www.amazon.com/dp/B0DHGP95K4,Uses 1; works at 3.3V
+5,EDGELEC female-to-female dupont jumper wires 10cm (120 pcs),1,6.98,6.98,https://www.amazon.com/dp/B07GD312VG,
+6,M3 x 8mm self-tapping screws (100 pcs + bit),1,6.49,6.49,https://www.amazon.com/dp/B0HGPV8WMX,Uses 2
+7,3D-printed case (front + back + stand),1,2.00,2.00,,Printed from hardware/stl (about 60 g PLA)
+8,Shipping,1,0.00,0.00,,Free delivery on the Amazon order
+,Total including shipping,,,69.21,,Amazon cart $67.21 + case filament

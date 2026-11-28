@@ -48,20 +48,19 @@ Open `simulator/index.html` in a browser (double-click it). It runs the same phy
 
 ### Bill of materials
 
-Also in [BOM.csv](BOM.csv). Prices are approximate, so check each store at checkout.
+Also in [BOM.csv](BOM.csv). Everything comes from Amazon (prices from the cart, Nov 2026).
 
 | # | Part | Qty | Unit price | Total | Link |
 |---|------|-----|-----------|-------|------|
-| 1 | ESP32-S3-DevKitC-1 **N16R8** dev board (USB-C) | 1 | $12.00 | $12.00 | [Amazon](https://www.amazon.com/FORIOT-ESP32-S3-DevKitC-1-Development-Bluetooth/dp/B0H8MS1WS1) |
-| 2 | 3.5" 320×480 capacitive touch LCD (ST7796S + FT6336U) | 1 | $18.99 | $18.99 | [Waveshare](https://www.waveshare.com/3.5inch-Capacitive-Touch-LCD.htm) |
-| 3 | Rotary encoder + knob | 1 | $4.50 | $4.50 | [Adafruit](https://www.adafruit.com/product/377) |
-| 4 | Piezo buzzer PS1240 (passive) | 1 | $1.50 | $1.50 | [Adafruit](https://www.adafruit.com/product/160) |
-| 5 | Female/female jumper wires, 40 × 6" | 1 | $3.95 | $3.95 | [Adafruit](https://www.adafruit.com/product/266) |
-| 6 | USB-A to USB-C cable, 1 ft | 1 | $3.95 | $3.95 | [Adafruit](https://www.adafruit.com/product/4473) |
-| 7 | M3 self-threading screws (10 pack) | 1 | $2.00 | $2.00 | [OpenBuilds](https://openbuildspartstore.com/m3-self-threading-screws-10-pack/) |
-| 8 | 3D-printed case (front + back + stand) | 1 | $2.00 | $2.00 | printed from `hardware/stl/` |
-| 9 | Shipping (estimate) | 1 | $15.00 | $15.00 | |
-| | **Total including shipping** | | | **$63.89** | |
+| 1 | Hosyond ESP32-S3 dev board **N16R8**, USB-C (3 pack, uses 1) | 1 | $18.99 | $18.99 | [Amazon](https://www.amazon.com/dp/B0F5QCK6X5) |
+| 2 | Haldzemo 3.5" IPS 320×480 capacitive touch screen (ST7796S + FT6336U) | 1 | $18.88 | $18.88 | [Amazon](https://www.amazon.com/dp/B0G8Z7T9TM) |
+| 3 | WWZMDiB EC11 rotary encoder + knob (6 pack, uses 1) | 1 | $8.88 | $8.88 | [Amazon](https://www.amazon.com/dp/B0C6Q67V97) |
+| 4 | Passive buzzer module (5 pack, uses 1) | 1 | $6.99 | $6.99 | [Amazon](https://www.amazon.com/dp/B0DHGP95K4) |
+| 5 | EDGELEC female-to-female jumper wires, 10 cm | 1 | $6.98 | $6.98 | [Amazon](https://www.amazon.com/dp/B07GD312VG) |
+| 6 | M3 × 8 mm self-tapping screws (100 pcs, uses 2) | 1 | $6.49 | $6.49 | [Amazon](https://www.amazon.com/dp/B0HGPV8WMX) |
+| 7 | 3D-printed case (front + back + stand) | 1 | $2.00 | $2.00 | printed from `hardware/stl/` |
+| 8 | Shipping | 1 | $0.00 | $0.00 | free Amazon delivery |
+| | **Total including shipping** | | | **$69.21** | |
 
 ### Wiring
 
