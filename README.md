@@ -2,6 +2,10 @@
 
 A tiny desk screen (about 7 × 5 cm) with a pet called **Blob** living on it.
 
+![Desk Buddy front render](docs/images/render-front.png)
+
+![Exploded assembly](docs/images/render-exploded.png)
+
 ![Display Buddy clock screen](docs/images/screen-clock.png)
 
 | Weather | Focus timer | Calendar |
@@ -159,6 +163,7 @@ hardware/
   case.py        same design in Python, makes the STLs
   stl/           ready-to-print case files
   render_preview.py  makes docs/images/case-preview.png
+  render_assembly.py makes the front and exploded renders
 tools/
   gen_font.py    draw/edit the pixel font glyphs here, then run it
   gen_wiring.py  makes docs/images/wiring.svg
