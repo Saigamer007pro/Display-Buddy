@@ -80,7 +80,7 @@ Getting it to compile took forever. The ESP32 tools took about 45 minutes to dow
 
 **Total time spent: 1 hour**
 
-# November 27: Getting it ready for Forge
+# November 27: Getting it ready 
 
 Forge has a checklist, and my repo was failing a lot of it. With AI's help I:
 - Took screenshots of every screen from the simulator and put them in the README.
