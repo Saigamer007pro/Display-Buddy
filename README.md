@@ -76,7 +76,7 @@ The editable CAD source is [`hardware/case.scad`](hardware/case.scad). Open it i
 
 | File | What it is |
 |------|------------|
-| `case_front.stl` | Front shell with the screen window, knob hole, USB-C slot and screw posts |
+| `case_front.stl` | Front shell with the screen window, knob hole, USB-C slot (left side) and screw posts |
 | `case_back.stl` | Back lid that press-fits in, with 2 screws, vents and buzzer holes |
 | `stand.stl` | Desk stand that holds it tilted back |
 
@@ -88,6 +88,19 @@ python hardware/case.py
 ```
 
 The case hasn't been test-printed yet.
+
+### Full 3D assembly (STEP)
+
+![Full STEP assembly with the back lid hidden](docs/images/assembly-step.png)
+
+[`hardware/step/desk_buddy_assembly.step`](hardware/step) is the whole device in place: case, screen, ESP32-S3 board, encoder with knob, and buzzer. It opens in Fusion 360, FreeCAD, Onshape or any CAD program. Each part also has its own STEP file in `hardware/step/`. Everything is built by [`hardware/assembly.py`](hardware/assembly.py) (CadQuery):
+
+```
+pip install cadquery
+python hardware/assembly.py
+```
+
+The ESP32-S3 module and the buzzer are official models from Espressif and KiCad (see [hardware/parts/CREDITS.md](hardware/parts/CREDITS.md)). The dev board, screen module and encoder are simplified models made from typical datasheet dimensions. A collision check of the assembly found no parts overlapping the case.
 
 ## Flashing the firmware
 
@@ -163,6 +176,10 @@ hardware/
   stl/           ready-to-print case files
   render_preview.py  makes docs/images/case-preview.png
   render_assembly.py makes the front and exploded renders
+  assembly.py    full STEP assembly with all electronics (CadQuery)
+  render_step.py makes docs/images/assembly-step.png
+  step/          STEP files: full assembly + every part
+  parts/         official 3D models (Espressif, KiCad) + credits
 tools/
   gen_font.py    draw/edit the pixel font glyphs here, then run it
   gen_wiring.py  makes docs/images/wiring.svg

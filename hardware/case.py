@@ -23,7 +23,8 @@ WIN_W, WIN_H = 75.0, 50.0                # visible window cut in the front
 WIN_DX, WIN_DY = 0.0, 0.0                # window offset from module centre
 KNOB_AREA = 24.0                         # extra width on the right for the knob
 KNOB_HOLE = 7.4                          # EC11 thread is 7 mm
-USB_W, USB_H = 12.0, 7.0                 # USB-C cable slot (bottom wall)
+USB_W, USB_H = 22.0, 7.0                 # USB-C slot in the left wall (fits both ports)
+BOARD_Z = 19.0                           # depth of the ESP32 board (components face the back)
 
 WALL = 2.4       # side walls
 FRONT = 2.0      # front plate
@@ -64,6 +65,7 @@ MOD_CX = MOD_X + MOD_W / 2
 MOD_CY = OUT_H / 2
 KNOB_X = WALL + MOD_W + 2 * GAP + KNOB_AREA / 2
 POSTS = [(KNOB_X, WALL + 6.0), (KNOB_X, OUT_H - WALL - 6.0)]  # in the knob column, clear of the screen
+USB_Z = BOARD_Z + 1.6 + 1.6              # centre height of the USB-C ports
 
 
 def front_shell():
@@ -74,8 +76,8 @@ def front_shell():
     shell -= box(WIN_W, WIN_H, FRONT + 2, MOD_CX + WIN_DX - WIN_W / 2, MOD_CY + WIN_DY - WIN_H / 2, -1)
     # knob hole
     shell -= cyl(KNOB_HOLE / 2, FRONT + 2, KNOB_X, OUT_H / 2, -1)
-    # USB-C slot in the bottom wall, near the back
-    shell -= box(USB_W, WALL + 2, USB_H, OUT_W * 0.4 - USB_W / 2, -1, SHELL_D - USB_H - 4)
+    # USB-C slot in the left wall, lined up with the ESP32 board's USB ports
+    shell -= box(WALL + 2, USB_W, USB_H, -1, OUT_H / 2 - USB_W / 2, USB_Z - USB_H / 2)
     # little ribs that stop the module sliding back (it's held by the lid lip too)
     rib_z = FRONT + MOD_T
     for y in (WALL, OUT_H - WALL - 1.2):

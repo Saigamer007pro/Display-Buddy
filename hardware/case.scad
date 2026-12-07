@@ -15,7 +15,8 @@ WIN_W = 75;  WIN_H = 50;              // visible window in the front
 WIN_DX = 0;  WIN_DY = 0;              // window offset from module centre
 KNOB_AREA = 24;                       // extra width on the right for the knob
 KNOB_HOLE = 7.4;                      // EC11 thread is 7 mm
-USB_W = 12;  USB_H = 7;               // USB-C cable slot (bottom wall)
+USB_W = 22;  USB_H = 7;               // USB-C slot in the left wall (fits both ports)
+BOARD_Z = 19;                         // depth of the ESP32 board
 
 WALL = 2.4;     // side walls
 FRONT = 2.0;    // front plate
@@ -36,6 +37,7 @@ MOD_CX = MOD_X + MOD_W / 2;
 MOD_CY = OUT_H / 2;
 KNOB_X = WALL + MOD_W + 2 * GAP + KNOB_AREA / 2;
 POSTS = [[KNOB_X, WALL + 6], [KNOB_X, OUT_H - WALL - 6]];
+USB_Z = BOARD_Z + 3.2;   // centre height of the USB-C ports
 
 module rounded_box(w, h, d, r) {
     hull() for (x = [r, w - r], y = [r, h - r]) translate([x, y, 0]) cylinder(r = r, h = d);
@@ -59,8 +61,8 @@ module front_shell() {
         // knob hole + clearance behind it
         translate([KNOB_X, OUT_H / 2, -1]) cylinder(d = KNOB_HOLE, h = FRONT + 2);
         translate([KNOB_X, OUT_H / 2, FRONT]) cylinder(r = 6.5, h = 12);
-        // USB-C slot in the bottom wall
-        translate([OUT_W * 0.4 - USB_W / 2, -1, SHELL_D - USB_H - 4]) cube([USB_W, WALL + 2, USB_H]);
+        // USB-C slot in the left wall, lined up with the ESP32 board
+        translate([-1, OUT_H / 2 - USB_W / 2, USB_Z - USB_H / 2]) cube([WALL + 2, USB_W, USB_H]);
         // screw holes
         for (p = POSTS) translate([p[0], p[1], FRONT + 4]) cylinder(d = SCREW_D, h = SHELL_D);
     }
