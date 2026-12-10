@@ -59,8 +59,8 @@ Also in [BOM.csv](BOM.csv). The screen comes from Amazon and everything else fro
 | 5 | Female-to-female jumper wires, 20 cm (40 pcs) | 1 | $2.68 | $2.68 | [AliExpress](https://ar.aliexpress.com/item/1005009533903770.html) |
 | 6 | M3 × 8 mm self-tapping Torx screws (options: **50pcs M3**, **8mm**) | 1 | $1.13 | $1.13 | [AliExpress](https://ar.aliexpress.com/item/1005006918769111.html) |
 | 7 | 3D-printed case (front + back + stand) | 1 | $2.00 | $2.00 | printed from `hardware/stl/` |
-| 8 | Shipping | 1 | $0.00 | $0.00 | free on both stores |
-| | **Total including shipping** | | | **$38.85** | |
+| 8 | Shipping (estimate) | 1 | $10.00 | $10.00 | |
+| | **Total including shipping** | | | **$48.85** | |
 
 ### Wiring
 

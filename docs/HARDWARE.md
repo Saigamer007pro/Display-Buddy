@@ -12,7 +12,7 @@
 | 6 | **USB-C cable** | data cable, for flashing + power | 1 | $3 |
 | 7 | *(optional)* **Case** | 3D-printed enclosure + 4× M3 screws | 1 | ~$2 filament |
 
-**Total: $38.85 (free shipping).** The screen comes from Amazon and the rest from AliExpress. The exact parts with links are in [BOM.csv](../BOM.csv).
+**Total: $48.85 (including about $10 shipping).** The screen comes from Amazon and the rest from AliExpress. The exact parts with links are in [BOM.csv](../BOM.csv).
 
 **Size:** the screen's picture area is about **7.4 × 4.9 cm**, which is close to the 8 × 5 cm you wanted. The whole board is about 9.8 × 6 cm.
 
