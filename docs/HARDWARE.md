@@ -12,7 +12,7 @@
 | 6 | **USB-C cable** | data cable, for flashing + power | 1 | $3 |
 | 7 | *(optional)* **Case** | 3D-printed enclosure + 4× M3 screws | 1 | ~$2 filament |
 
-**Total: $69.21 (free shipping).** The exact Amazon parts with links are in [BOM.csv](../BOM.csv).
+**Total: $26.93 (free shipping).** The screen comes from Amazon and the rest from AliExpress. The exact parts with links are in [BOM.csv](../BOM.csv).
 
 **Size:** the screen's picture area is about **7.4 × 4.9 cm**, which is close to the 8 × 5 cm you wanted. The whole board is about 9.8 × 6 cm.
 
@@ -66,7 +66,7 @@ On a KY-040 module: CLK → 4, DT → 5, SW → 6, + → 3V3, GND → GND.
 | + (long leg) | GPIO 7 |
 | − | GND |
 
-If you have the 3-pin buzzer **module** (pins S, +, −), wire **S → GPIO 7, + → 3V3, − → GND**.
+If you have the 3-pin buzzer **module** (pins I/O or S, VCC or +, GND or −), wire **I/O → GPIO 7, VCC → 3V3, GND → GND**.
 
 ### Pins to avoid on the S3
 

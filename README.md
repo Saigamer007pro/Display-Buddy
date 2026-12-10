@@ -48,19 +48,19 @@ Open `simulator/index.html` in a browser (double-click it). It runs the same phy
 
 ### Bill of materials
 
-Also in [BOM.csv](BOM.csv). Everything comes from Amazon (prices from the cart, Nov 2026).
+Also in [BOM.csv](BOM.csv). The screen comes from Amazon and everything else from AliExpress. AliExpress prices are in AED, converted at 1 USD = 3.6725 AED. Pick the option shown in brackets on each AliExpress page.
 
 | # | Part | Qty | Unit price | Total | Link |
 |---|------|-----|-----------|-------|------|
-| 1 | Hosyond ESP32-S3 dev board **N16R8**, USB-C (3 pack, uses 1) | 1 | $18.99 | $18.99 | [Amazon](https://www.amazon.com/dp/B0F5QCK6X5) |
+| 1 | ESP32-S3 DevKitC-1 **N16R8** USB-C board (option: **N16R8 Onboard**) | 1 | $1.13 | $1.13 | [AliExpress](https://ar.aliexpress.com/item/1005007319706057.html) |
 | 2 | Haldzemo 3.5" IPS 320×480 capacitive touch screen (ST7796S + FT6336U) | 1 | $18.88 | $18.88 | [Amazon](https://www.amazon.com/dp/B0G8Z7T9TM) |
-| 3 | WWZMDiB EC11 rotary encoder + knob (6 pack, uses 1) | 1 | $8.88 | $8.88 | [Amazon](https://www.amazon.com/dp/B0C6Q67V97) |
-| 4 | Passive buzzer module (5 pack, uses 1) | 1 | $6.99 | $6.99 | [Amazon](https://www.amazon.com/dp/B0DHGP95K4) |
-| 5 | EDGELEC female-to-female jumper wires, 10 cm | 1 | $6.98 | $6.98 | [Amazon](https://www.amazon.com/dp/B07GD312VG) |
-| 6 | M3 × 8 mm self-tapping screws (100 pcs, uses 2) | 1 | $6.49 | $6.49 | [Amazon](https://www.amazon.com/dp/B0HGPV8WMX) |
+| 3 | EC11 rotary encoder module KY-040 with knob (option: **1 PCS**) | 1 | $1.13 | $1.13 | [AliExpress](https://ar.aliexpress.com/item/1005012374134834.html) |
+| 4 | Passive buzzer module (option: **passive Buzzer**) | 1 | $1.00 | $1.00 | [AliExpress](https://ar.aliexpress.com/item/1005005528181661.html) |
+| 5 | Female-to-female jumper wires, 20 cm (40 pcs) | 1 | $1.66 | $1.66 | [AliExpress](https://ar.aliexpress.com/item/1005009533903770.html) |
+| 6 | M3 × 8 mm self-tapping Torx screws (options: **50pcs M3**, **8mm**) | 1 | $1.13 | $1.13 | [AliExpress](https://ar.aliexpress.com/item/1005006918769111.html) |
 | 7 | 3D-printed case (front + back + stand) | 1 | $2.00 | $2.00 | printed from `hardware/stl/` |
-| 8 | Shipping | 1 | $0.00 | $0.00 | free Amazon delivery |
-| | **Total including shipping** | | | **$69.21** | |
+| 8 | Shipping | 1 | $0.00 | $0.00 | free on both stores |
+| | **Total including shipping** | | | **$26.93** | |
 
 ### Wiring
 
