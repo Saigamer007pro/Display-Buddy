@@ -1,10 +1,10 @@
 Item,Part,Qty,Unit price (USD),Total (USD),Link,Notes
 1,ESP32-S3 DevKitC-1 N16R8 USB-C dev board (option: N16R8 Onboard),1,6.52,6.52,https://ar.aliexpress.com/item/1005007319706057.html,AliExpress AED 23.95; onboard antenna; must be N16R8 (8 MB PSRAM)
 2,Haldzemo 3.5in IPS 320x480 capacitive touch screen (ST7796S + FT6336U),1,18.88,18.88,https://www.amazon.com/dp/B0G8Z7T9TM,Amazon
-3,EC11 rotary encoder module KY-040 with knob (4 pcs),1,6.64,6.64,https://ar.aliexpress.com/item/1005012374134834.html,AliExpress AED 24.39; uses 1; power from 3V3
+3,EC11 rotary encoder module KY-040 with knob (1 pc),1,2.33,2.33,https://ar.aliexpress.com/item/1005012374134834.html,AliExpress AED 8.57; power from 3V3
 4,Passive buzzer module (option: passive Buzzer),1,1.00,1.00,https://ar.aliexpress.com/item/1005005528181661.html,AliExpress AED 3.67; low-level trigger
 5,Female-to-female dupont jumper wires 20cm (40 pcs),1,2.68,2.68,https://ar.aliexpress.com/item/1005009533903770.html,AliExpress AED 9.86
 6,M3 x 8mm stainless self-tapping Torx screws (50 pcs; options: 50pcs M3 + 8mm),1,1.13,1.13,https://ar.aliexpress.com/item/1005006918769111.html,AliExpress AED 4.16; needs a Torx screwdriver
 7,3D-printed case (front + back + stand),1,2.00,2.00,,Printed from hardware/stl (about 60 g PLA)
 8,Shipping,1,10.00,10.00,,Estimate
-,Total including shipping,,,48.85,,AliExpress prices from the cart; AED converted at 1 USD = 3.6725 AED
+,Total including shipping,,,44.54,,AliExpress prices from the cart; AED converted at 1 USD = 3.6725 AED
